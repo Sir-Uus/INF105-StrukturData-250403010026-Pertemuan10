@@ -52,15 +52,64 @@ class BinarySearchTree:
             result.append(node.key)
             self._inorder_recursive(node.right, result)
 
+    def find_min_node(self, node):
+        """Mencari simpul dengan nilai kunci terkecil pada suatu subtree."""
+        current = node
+        while current is not None and current.left is not None:
+            current = current.left
+        return current
+
+    def delete(self, key):
+        """Antarmuka publik untuk menghapus simpul berdasarkan kunci."""
+        self.root = self._delete_recursive(self.root, key)
+
+    def _delete_recursive(self, node, key):
+        if node is None:
+            return None
+
+        # 1. Telusuri posisi simpul yang akan dihapus
+        if key < node.key:
+            node.left = self._delete_recursive(node.left, key)
+        elif key > node.key:
+            node.right = self._delete_recursive(node.right, key)
+        else:
+            # Simpul ditemukan! Tangani 3 kasus penghapusan:
+            # Kasus 1 (0 anak) & Kasus 2 (1 anak kanan)
+            if node.left is None:
+                return node.right
+            # Kasus 2 (1 anak kiri)
+            elif node.right is None:
+                return node.left
+
+            # Kasus 3 (2 anak): Cari In-Order Successor di subtree kanan
+            successor = self.find_min_node(node.right)
+            node.key = successor.key
+            node.right = self._delete_recursive(node.right, successor.key)
+        return node
+
 
 if __name__ == "__main__":
     data = [50, 30, 70, 20, 40, 60, 80]
 
+    # tugas 1
     tree = BinarySearchTree()
     for value in data:
         tree.insert(value)
 
-    print("Urutan insert   :", data)
-    print("Hasil In-Order  :", tree.inorder_traversal())
-    print("Cari 40         :", tree.search(40))
-    print("Cari 99         :", tree.search(99))
+    # print("Urutan insert   :", data)
+    # print("Hasil In-Order  :", tree.inorder_traversal())
+    # print("Cari 40         :", tree.search(40))
+    # print("Cari 99         :", tree.search(99))
+
+    # tugas2
+    print("Pohon awal :", tree.inorder_traversal())
+
+    tree.delete(20)
+    print("Hapus 20   :", tree.inorder_traversal())
+
+    tree.delete(30)
+    print("Hapus 30   :", tree.inorder_traversal())
+
+    tree.delete(50)
+    print("Hapus 50   :", tree.inorder_traversal())
+    print("Root baru  :", tree.root.key)
