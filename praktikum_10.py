@@ -87,29 +87,107 @@ class BinarySearchTree:
             node.right = self._delete_recursive(node.right, successor.key)
         return node
 
+    def get_height(self, node):
+        """Menghitung tinggi pohon (jumlah edge terpanjang). Kosong = -1."""
+        if node is None:
+            return -1
+        return 1 + max(self.get_height(node.left), self.get_height(node.right))
+
+    def get_balance_factor(self, node):
+        """Menghitung Balance Factor AVL = Height(Left) - Height(Right)."""
+        if node is None:
+            return 0
+        return self.get_height(node.left) - self.get_height(node.right)
+
+
+# --- FUNGSI ROTASI AVL TREE ---
+def right_rotate(z):
+    """Melakukan Single Right Rotation untuk mengatasi kasus Left-Left
+    (LL)."""
+    y = z.left
+    t3 = y.right
+
+    # Lakukan rotasi pointer
+    y.right = z
+    z.left = t3
+
+    return y
+
+
+def left_rotate(z):
+    """Melakukan Single Left Rotation untuk mengatasi kasus Right-Right
+    (RR)."""
+    y = z.right
+    t2 = y.left
+
+    # Lakukan rotasi pointer
+    y.left = z
+    z.right = t2
+
+    return y
+
 
 if __name__ == "__main__":
     data = [50, 30, 70, 20, 40, 60, 80]
 
-    # tugas 1
     tree = BinarySearchTree()
     for value in data:
         tree.insert(value)
 
-    # print("Urutan insert   :", data)
+    # tugas 1
+    # print("Urutan masukan  :", data)
     # print("Hasil In-Order  :", tree.inorder_traversal())
     # print("Cari 40         :", tree.search(40))
     # print("Cari 99         :", tree.search(99))
 
-    # tugas2
-    print("Pohon awal :", tree.inorder_traversal())
+    # tugas 2
+    # print("Pohon awal      :", tree.inorder_traversal())
 
-    tree.delete(20)
-    print("Hapus 20   :", tree.inorder_traversal())
+    # tree.delete(20)
+    # print("Hapus 20 (leaf) :", tree.inorder_traversal())
 
-    tree.delete(30)
-    print("Hapus 30   :", tree.inorder_traversal())
+    # tree.delete(30)
+    # print("Hapus 30 (1 anak):", tree.inorder_traversal())
 
-    tree.delete(50)
-    print("Hapus 50   :", tree.inorder_traversal())
-    print("Root baru  :", tree.root.key)
+    # tree.delete(50)
+    # print("Hapus 50 (2 anak):", tree.inorder_traversal())
+    # print("Root baru       :", tree.root.key)
+
+    # tugas 3
+    bst_balanced = BinarySearchTree()
+    for value in [40, 20, 60, 10, 30, 50, 70]:
+        bst_balanced.insert(value)
+    print(
+        "Seimbang -> tinggi:",
+        bst_balanced.get_height(bst_balanced.root),
+        "| BF root:",
+        bst_balanced.get_balance_factor(bst_balanced.root),
+    )
+
+    bst_skewed = BinarySearchTree()
+    for value in [10, 20, 30, 40, 50, 60, 70]:
+        bst_skewed.insert(value)
+    print(
+        "Miring   -> tinggi:",
+        bst_skewed.get_height(bst_skewed.root),
+        "| BF root:",
+        bst_skewed.get_balance_factor(bst_skewed.root),
+    )
+
+    def lapor(label):
+        print(
+            f"{label:<28} root={bst_skewed.root.key},"
+            f"tinggi={bst_skewed.get_height(bst_skewed.root)}, "
+            f"BF={bst_skewed.get_balance_factor(bst_skewed.root)}"
+        )
+
+    lapor("Awal")
+    bst_skewed.root = left_rotate(bst_skewed.root)
+    lapor("Rotasi kiri di 10")
+    bst_skewed.root.right = left_rotate(bst_skewed.root.right)
+    lapor("Rotasi kiri di 30")
+    bst_skewed.root.right.right = left_rotate(bst_skewed.root.right.right)
+    lapor("Rotasi kiri di 50")
+    bst_skewed.root = left_rotate(bst_skewed.root)
+    lapor("Rotasi kiri di 20 (root)")
+    print("In-Order setelah rotasi:", bst_skewed.inorder_traversal())
